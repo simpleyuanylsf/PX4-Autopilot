@@ -150,6 +150,21 @@ MulticopterRateControl::Run()
 
 		_vehicle_status_sub.update(&_vehicle_status);
 
+#if defined(MC_INDI_SITL)
+
+		if (!_vehicle_control_mode.flag_armed) {
+			_indi_enabled = _param_indi_en.get() == 1;
+			_indi_fault = false;
+			const bool valid = _indi.configure(
+			{{_param_indi_g_r.get(), _param_indi_g_p.get(), _param_indi_g_y.get()}},
+			{{_param_indi_k_rp.get(), _param_indi_k_rp.get(), _param_indi_k_y.get()}},
+			_param_indi_filt.get(), _param_indi_tau.get(), _param_indi_lim.get());
+			_indi_enabled = _indi_enabled && valid && !_param_mc_bat_scale_en.get()
+					&& !_vehicle_status.is_vtol;
+		}
+
+#endif
+
 		// use rates setpoint topic
 		vehicle_rates_setpoint_s vehicle_rates_setpoint{};
 
@@ -197,6 +212,8 @@ MulticopterRateControl::Run()
 			control_allocator_status_s control_allocator_status;
 
 			if (_control_allocator_status_sub.update(&control_allocator_status)) {
+				_indi_unallocated = Vector3f(control_allocator_status.unallocated_torque);
+				_indi_allocation_timestamp = control_allocator_status.timestamp;
 				Vector<bool, 3> saturation_positive;
 				Vector<bool, 3> saturation_negative;
 
@@ -219,8 +236,40 @@ MulticopterRateControl::Run()
 			Vector3f torque_setpoint =
 				_rate_control.update(rates, _rates_setpoint, angular_accel, dt, _maybe_landed || _landed);
 
-			// apply low-pass filtering on yaw axis to reduce high frequency torque caused by rotor acceleration
+			// Retain the original PID path for ground contact, disabled INDI, and fallback.
 			torque_setpoint(2) = _output_lpf_yaw.update(torque_setpoint(2), dt);
+
+			const bool use_indi = _indi_enabled && !_indi_fault && _vehicle_control_mode.flag_armed
+					      && !_landed && !_maybe_landed && !_vehicle_status.is_vtol
+					      && _vehicle_status.vehicle_type == vehicle_status_s::VEHICLE_TYPE_ROTARY_WING;
+			const IndiRateControl::Vec accel{{angular_accel(0), angular_accel(1), angular_accel(2)}};
+
+			if (use_indi && _indi_active) {
+				IndiRateControl::Vec result{};
+				const bool allocation_fresh = _indi_allocation_timestamp != 0
+							      && hrt_elapsed_time(&_indi_allocation_timestamp) < 100_ms;
+				const Vector3f unallocated = allocation_fresh ? _indi_unallocated : Vector3f{};
+
+				if (_indi.update({{rates(0), rates(1), rates(2)}},
+				{{_rates_setpoint(0), _rates_setpoint(1), _rates_setpoint(2)}}, accel,
+				{{unallocated(0), unallocated(1), unallocated(2)}}, dt, result)) {
+					torque_setpoint = Vector3f(result[0], result[1], result[2]);
+					_rate_control.resetIntegral();
+
+				} else {
+					_indi_fault = true;
+					PX4_ERR("INDI invalid input: PID fallback until disarm");
+				}
+
+			} else {
+				_indi.reset({{torque_setpoint(0), torque_setpoint(1), torque_setpoint(2)}}, accel);
+			}
+
+			if (use_indi && !_indi_active) {
+				PX4_INFO("INDI SITL rate control active");
+			}
+
+			_indi_active = use_indi && !_indi_fault;
 
 			// publish rate controller status
 			rate_ctrl_status_s rate_ctrl_status{};
@@ -265,6 +314,8 @@ MulticopterRateControl::Run()
 
 			updateActuatorControlsStatus(vehicle_torque_setpoint, dt);
 
+		} else {
+			_indi_active = false;
 		}
 	}
 
@@ -344,6 +395,7 @@ This implements the multicopter rate controller. It takes rate setpoints (in acr
 via `manual_control_setpoint` topic) as inputs and outputs actuator control messages.
 
 The controller has a PID loop for angular rate error.
+Experimental SITL-only INDI can be selected with MC_INDI_EN while disarmed.
 
 )DESCR_STR");
 

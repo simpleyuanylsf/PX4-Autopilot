@@ -31,17 +31,25 @@
 #
 ############################################################################
 
+# Keep the experimental controller unavailable on flight hardware.
+set(indi_sitl_flag)
+if(PX4_BOARD STREQUAL "px4_sitl")
+    set(indi_sitl_flag -DMC_INDI_SITL=1)
+endif()
+
 px4_add_module(
 	MODULE modules__mc_rate_control
 	MAIN mc_rate_control
 	COMPILE_FLAGS
 		${MAX_CUSTOM_OPT_LEVEL}
+		${indi_sitl_flag}
 	SRCS
 		MulticopterRateControl.cpp
 		MulticopterRateControl.hpp
 	MODULE_CONFIG
 		mc_acro_params.yaml
 		mc_rate_control_params.yaml
+		indi_params.yaml
 	DEPENDS
 		circuit_breaker
 		mathlib

@@ -1,0 +1,94 @@
+module_name: mc_rate_control
+parameters:
+- group: INDI SITL Experiment
+  definitions:
+    MC_INDI_EN:
+      description:
+        short: Enable experimental SITL rate INDI
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: int32
+      default: 0
+      min: 0
+      max: 1
+    MC_INDI_G_R:
+      description:
+        short: Roll acceleration per normalized torque
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 100.0
+      min: 1.0
+      max: 1000.0
+    MC_INDI_G_P:
+      description:
+        short: Pitch acceleration per normalized torque
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 100.0
+      min: 1.0
+      max: 1000.0
+    MC_INDI_G_Y:
+      description:
+        short: Yaw acceleration per normalized torque
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 15.0
+      min: 1.0
+      max: 200.0
+    MC_INDI_K_RP:
+      description:
+        short: Roll and pitch rate error to acceleration gain
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 8.0
+      min: 0.1
+      max: 30.0
+    MC_INDI_K_Y:
+      description:
+        short: Yaw rate error to acceleration gain
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 4.0
+      min: 0.1
+      max: 30.0
+    MC_INDI_FILT:
+      description:
+        short: Matched incremental feedback low pass cutoff
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 8.0
+      min: 1.0
+      max: 30.0
+    MC_INDI_TAU:
+      description:
+        short: Approximate actuator time constant
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 0.02
+      min: 0.001
+      max: 0.2
+    MC_INDI_LIM:
+      description:
+        short: Absolute normalized INDI torque limit
+        long: Educational x500 SITL prototype. Selection and tuning are latched while
+          disarmed. Requires MC_BAT_SCALE_EN=0; unavailable on flight hardware and
+          VTOL. Effectiveness must match the normalized allocation and operating point.
+      type: float
+      default: 0.5
+      min: 0.05
+      max: 1.0

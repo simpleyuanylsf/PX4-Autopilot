@@ -34,6 +34,7 @@
 #pragma once
 
 #include <lib/rate_control/rate_control.hpp>
+#include "IndiRateControl.hpp"
 #include <lib/mathlib/math/filter/AlphaFilter.hpp>
 #include <lib/matrix/matrix/math.hpp>
 #include <lib/perf/perf_counter.h>
@@ -93,6 +94,12 @@ private:
 	void updateActuatorControlsStatus(const vehicle_torque_setpoint_s &vehicle_torque_setpoint, float dt);
 
 	RateControl _rate_control; ///< class for rate control calculations
+	IndiRateControl _indi;
+	bool _indi_enabled{false}; // Selection and tuning latched while disarmed.
+	bool _indi_active{false};
+	bool _indi_fault{false}; // Fall back to PID until the next disarm.
+	matrix::Vector3f _indi_unallocated{};
+	hrt_abstime _indi_allocation_timestamp{0};
 
 	uORB::Subscription _battery_status_sub{ORB_ID(battery_status)};
 	uORB::Subscription _control_allocator_status_sub{ORB_ID(control_allocator_status)};
@@ -135,6 +142,16 @@ private:
 	AlphaFilter<float> _output_lpf_yaw;
 
 	DEFINE_PARAMETERS(
+		(ParamInt<px4::params::MC_INDI_EN>) _param_indi_en,
+		(ParamFloat<px4::params::MC_INDI_G_R>) _param_indi_g_r,
+		(ParamFloat<px4::params::MC_INDI_G_P>) _param_indi_g_p,
+		(ParamFloat<px4::params::MC_INDI_G_Y>) _param_indi_g_y,
+		(ParamFloat<px4::params::MC_INDI_K_RP>) _param_indi_k_rp,
+		(ParamFloat<px4::params::MC_INDI_K_Y>) _param_indi_k_y,
+		(ParamFloat<px4::params::MC_INDI_FILT>) _param_indi_filt,
+		(ParamFloat<px4::params::MC_INDI_TAU>) _param_indi_tau,
+		(ParamFloat<px4::params::MC_INDI_LIM>) _param_indi_lim,
+
 		(ParamFloat<px4::params::MC_ROLLRATE_P>) _param_mc_rollrate_p,
 		(ParamFloat<px4::params::MC_ROLLRATE_I>) _param_mc_rollrate_i,
 		(ParamFloat<px4::params::MC_RR_INT_LIM>) _param_mc_rr_int_lim,
