@@ -158,7 +158,8 @@ MulticopterRateControl::Run()
 			const bool valid = _indi.configure(
 			{{_param_indi_g_r.get(), _param_indi_g_p.get(), _param_indi_g_y.get()}},
 			{{_param_indi_k_rp.get(), _param_indi_k_rp.get(), _param_indi_k_y.get()}},
-			_param_indi_filt.get(), _param_indi_tau.get(), _param_indi_lim.get());
+			_param_indi_filt.get(), _param_indi_tau.get(), _param_indi_lim.get(),
+			_param_indi_sync.get() == 1, _param_indi_gyro_cutoff.get(), _param_indi_dgyro_cutoff.get());
 			_indi_enabled = _indi_enabled && valid && !_param_mc_bat_scale_en.get()
 					&& !_vehicle_status.is_vtol;
 		}
@@ -266,7 +267,7 @@ MulticopterRateControl::Run()
 			}
 
 			if (use_indi && !_indi_active) {
-				PX4_INFO("INDI SITL rate control active");
+				PX4_INFO("INDI SITL rate control active: %s", _indi.matched() ? "matched C" : "original");
 			}
 
 			_indi_active = use_indi && !_indi_fault;
@@ -396,6 +397,7 @@ via `manual_control_setpoint` topic) as inputs and outputs actuator control mess
 
 The controller has a PID loop for angular rate error.
 Experimental SITL-only INDI can be selected with MC_INDI_EN while disarmed.
+MC_INDI_SYNC: 0 original, 1 matched C (x500 250 Hz); latched while disarmed.
 
 )DESCR_STR");
 

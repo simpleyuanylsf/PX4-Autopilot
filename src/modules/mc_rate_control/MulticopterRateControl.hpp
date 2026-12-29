@@ -143,6 +143,9 @@ private:
 
 	DEFINE_PARAMETERS(
 		(ParamInt<px4::params::MC_INDI_EN>) _param_indi_en,
+		(ParamInt<px4::params::MC_INDI_SYNC>) _param_indi_sync,
+		(ParamFloat<px4::params::IMU_GYRO_CUTOFF>) _param_indi_gyro_cutoff,
+		(ParamFloat<px4::params::IMU_DGYRO_CUTOFF>) _param_indi_dgyro_cutoff,
 		(ParamFloat<px4::params::MC_INDI_G_R>) _param_indi_g_r,
 		(ParamFloat<px4::params::MC_INDI_G_P>) _param_indi_g_p,
 		(ParamFloat<px4::params::MC_INDI_G_Y>) _param_indi_g_y,

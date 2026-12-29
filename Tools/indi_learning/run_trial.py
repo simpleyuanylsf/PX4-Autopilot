@@ -20,10 +20,18 @@ if not re.fullmatch(r'[A-Za-z0-9_-]+',args.name): p.error('Use a simple, unique 
 root=Path('/home/yuan/PX4-Autopilot')
 build=root/'build/px4_sitl_default'
 out=Path('/home/yuan/px4-indi-runs')/args.name
-out.mkdir(exist_ok=False)
-(out/'etc').symlink_to(build/'etc',target_is_directory=True)
+# Check prerequisites before creating a directory: a rejected launch must not
+# consume the trial name. Never overwrite an existing experiment's data.
+if out.exists():
+    p.error(f'Trial directory already exists: {out}. Existing data was kept; choose a new --name.')
 if subprocess.run(['pgrep','-x','px4'],stdout=subprocess.DEVNULL).returncode==0:
-    raise RuntimeError('An existing PX4 process is running; leave it alone and stop this test')
+    p.error('An existing PX4 process is running. Exit that simulation before starting a trial.')
+out.parent.mkdir(parents=True,exist_ok=True)
+try:
+    out.mkdir(exist_ok=False)
+except FileExistsError:
+    p.error(f'Trial directory already exists: {out}. Existing data was kept; choose a new --name.')
+(out/'etc').symlink_to(build/'etc',target_is_directory=True)
 env=os.environ.copy()
 env.update(PX4_SYS_AUTOSTART='4001',PX4_SIM_MODEL='gz_x500',PX4_GZ_WORLD='default',
            HEADLESS='1',PX4_GZ_NO_FOLLOW='1',GZ_PARTITION='indi_learning_'+args.name,

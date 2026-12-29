@@ -12,6 +12,18 @@ parameters:
       default: 0
       min: 0
       max: 1
+    MC_INDI_SYNC:
+      description:
+        short: Match INDI command to gyro filter dynamics
+        long: SITL x500 at 250 Hz. Select while disarmed. Mirrors the gyro and
+          derivative low-pass filters before MC_INDI_FILT. Requires MC_INDI_EN.
+      type: int32
+      default: 0
+      min: 0
+      max: 1
+      values:
+        0: Original INDI
+        1: Filter matching C
     MC_INDI_G_R:
       description:
         short: Roll acceleration per normalized torque
